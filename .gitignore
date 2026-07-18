@@ -1,0 +1,10 @@
+.env
+venv/
+env/
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+media/resumes/*
+!media/resumes/.gitkeep
+.DS_Store
