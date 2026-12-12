@@ -20,9 +20,11 @@ pipeline {
                 sh '''
                     docker stop alumni-portal || true
                     docker rm alumni-portal || true
+
                     docker run -d \
                         --name alumni-portal \
                         -p 8000:8000 \
+                        -e USE_SQLITE=True \
                         --restart unless-stopped \
                         alumniconnect:1.0
                 '''
