@@ -1,8 +1,9 @@
-
+```groovy
 pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -25,6 +26,7 @@ pipeline {
                         --name alumni-portal \
                         -p 8000:8000 \
                         -e USE_SQLITE=True \
+                        -v alumni-data:/data \
                         --restart unless-stopped \
                         alumniconnect:1.0
                 '''
@@ -32,3 +34,4 @@ pipeline {
         }
     }
 }
+```
