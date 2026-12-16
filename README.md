@@ -28,7 +28,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Visit **http://127.0.0.1:8000/**
+Visit **http://13.239.23.79:8000/**
 
 `.env` is read automatically by every `manage.py` command — set values there
 once instead of exporting environment variables in every new terminal
