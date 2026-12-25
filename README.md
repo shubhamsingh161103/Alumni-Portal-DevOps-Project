@@ -1,240 +1,780 @@
-# Alumni Portal
+# Alumni Portal – DevOps CI/CD Project
 
-A Django-based alumni job network portal.
+A Django-based Alumni Network and Career Portal deployed on AWS EC2 using DevOps tools and practices. The project integrates Jenkins CI/CD automation, Docker containerization, persistent storage, and infrastructure monitoring using Prometheus, Node Exporter, and Grafana.
 
-## Requirements
-- Python 3.10+
-- PostgreSQL (or use the SQLite quick-start below if you just want to try it out)
+---
 
-## Setup
+## 1. Project Overview
+
+The Alumni Portal is a web-based platform designed to connect alumni, share job opportunities, and manage job applications.
+
+The application provides user registration, email OTP verification, alumni job postings, application management, and an administrative dashboard.
+
+From a DevOps perspective, the application is deployed on an AWS EC2 Ubuntu instance using Docker. Jenkins automates the build and deployment process, while Prometheus and Grafana provide infrastructure monitoring.
+
+### Project Objectives
+
+- Develop an alumni networking and career portal.
+- Implement automated application deployment using Jenkins.
+- Containerize the application using Docker.
+- Host the application on AWS EC2.
+- Maintain application data using Docker persistent volumes.
+- Monitor server performance using Prometheus and Grafana.
+
+---
+
+## 2. Key Features
+
+### User Management
+- User registration and authentication.
+- Email-based OTP verification.
+- User profile management.
+- Password-protected login.
+- Protection against repeated incorrect OTP attempts.
+
+### Job Management
+- Users can post job openings.
+- Users can manage their own job postings.
+- Job applications can be submitted through the Job Board.
+- Users can view applicants for their own job openings.
+- Job postings follow an approval workflow.
+
+### Admin Dashboard
+- Separate administrator login.
+- Unique username and access code for each administrator.
+- Manage registered users.
+- Review job openings.
+- Approve or reject job submissions.
+- View application details.
+
+### Job Approval and Expiry Workflow
+
+1. **Job Posting:** Users submit job openings, which are initially marked as Pending Review.
+2. **Admin Review:** Administrators review submitted job openings.
+3. **Publishing:** Approved job openings become visible on the public Job Board.
+4. **Applying:** Logged-in users can view job details and submit applications.
+5. **Applicant Management:** Job posters can view applicants for their openings.
+6. **Expiry:** Expired job openings are hidden from the public board and eventually deleted through the cleanup command.
+
+---
+
+## 3. Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming Language | Python |
+| Web Framework | Django |
+| Database | SQLite / PostgreSQL |
+| Cloud Platform | AWS |
+| Cloud Service | EC2 |
+| Operating System | Ubuntu Linux |
+| Version Control | Git and GitHub |
+| CI/CD | Jenkins |
+| Containerization | Docker |
+| Monitoring | Prometheus |
+| Server Monitoring | Node Exporter |
+| Visualization | Grafana |
+
+---
+
+## 4. Application Requirements
+
+Before running the application locally, make sure the following are installed:
+
+- Python 3.10 or above
+- pip
+- Git
+- PostgreSQL (optional if using SQLite)
+- Virtual environment support
+
+The deployed application uses Docker on AWS EC2.
+
+---
+
+## 5. Local Installation and Setup
+
+### Step 1: Clone the Repository
 
 ```bash
-# 1. Create & activate a virtual environment (recommended)
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd Alumni-Protal-Devops
+```
+
+Replace the repository URL with your actual GitHub repository URL.
+
+### Step 2: Create a Virtual Environment
+
+```bash
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+```
 
-# 2. Install dependencies
+Activate it on Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
+On Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Copy the env template and fill in your real values
-cp .env.example .env            # Windows: copy .env.example .env
+### Step 4: Configure Environment Variables
 
-# 4. Set up your database — see "Database" section below
+Copy the example environment file:
 
-# 5. Apply migrations
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+Windows:
+
+```bash
+copy .env.example .env
+```
+
+Update the `.env` file with the required application configuration.
+
+### Step 5: Configure the Database
+
+Choose PostgreSQL or SQLite according to the configuration instructions below.
+
+### Step 6: Apply Database Migrations
+
+```bash
 python manage.py migrate
+```
 
-# 6. Run the dev server
+### Step 7: Start the Development Server
+
+```bash
 python manage.py runserver
 ```
 
-Visit **http://13.239.23.79:8000**
+Open:
 
-`.env` is read automatically by every `manage.py` command — set values there
-once instead of exporting environment variables in every new terminal
-session (this is what caused the earlier "OTP not received" / "relation
-does not exist" issues — the app was silently falling back to defaults
-because the env vars weren't set in that particular session).
+```text
+http://127.0.0.1:8000
+```
 
 ---
 
-## Database
+## 6. Database Configuration
 
-By default this project expects **PostgreSQL**, configured via your `.env` file:
+The application supports PostgreSQL and SQLite.
 
-| Variable      | Default            |
-|---------------|--------------------|
-| DB_NAME       | alumni_portal_db   |
-| DB_USER       | postgres           |
-| DB_PASSWORD   | password           |
-| DB_HOST       | localhost          |
-| DB_PORT       | 5432               |
+### PostgreSQL Configuration
 
-Create the database first:
+The PostgreSQL configuration uses the following environment variables:
+
+| Variable | Default Value |
+|---|---|
+| DB_NAME | alumni_portal_db |
+| DB_USER | postgres |
+| DB_PASSWORD | password |
+| DB_HOST | localhost |
+| DB_PORT | 5432 |
+
+Create the database:
+
 ```bash
 createdb alumni_portal_db
 ```
-Or set the values in `.env` to point at an existing database/instance.
 
-**Forgot to run migrations on a fresh DB?** That's the `relation
-"accounts_customuser" does not exist` error — fix with `python manage.py migrate`.
+Alternatively, configure the variables in `.env` to connect to an existing PostgreSQL database.
 
-### Quick local test without installing Postgres
-For local testing only, set in `.env`:
-```
+### SQLite Configuration
+
+For local testing without PostgreSQL, configure:
+
+```env
 USE_SQLITE=True
 ```
-That's it — `migrate` will create a `db.sqlite3` file and everything works
-the same way. Don't use this in production.
 
----
-
-## Email / OTP Verification
-
-New users must verify a 6-digit code emailed to them before they can log in.
-
-**By default (no `.env` changes needed), emails print straight to your
-terminal** (console backend) — register a user, then check the terminal
-running `runserver` for the code.
-
-**For real delivery**, uncomment and fill in the email block in `.env`
-(see `.env.example` — it has a worked Gmail example with all the gotchas
-explained: App Passwords, port 587 vs 465, etc).
-
-### What's handled for you (edge cases)
-- **Brute-force protection** — each code allows `OTP_MAX_ATTEMPTS` (default 5)
-  wrong guesses before it's locked; a resend is required after that.
-- **Expiry** — codes expire after `OTP_EXPIRY_MINUTES` (default 10).
-- **Resend throttling** — one resend per `OTP_RESEND_COOLDOWN_SECONDS` (default 30).
-- **Abandoned signups** — if someone registers but never verifies, the email
-  isn't permanently stuck: registering again with the same address quietly
-  replaces the old, unverified attempt instead of erroring with "already exists."
-- **Already-verified emails** — registering with an email that has a real,
-  verified account is correctly rejected ("please log in instead").
-- **SMTP/network failures don't crash the page** — if the email genuinely
-  can't be sent (bad credentials, blocked port, provider down), the user
-  sees a friendly retry message instead of a Django error page, the failure
-  is logged, and no half-created account is left behind.
-- **Logging in before verifying** — if the password is correct but the
-  account isn't verified yet, the user is automatically sent a fresh code
-  and redirected to the verification page instead of seeing "invalid login."
-- **Stale account cleanup** — run periodically (e.g. via cron / Windows Task
-  Scheduler once deployed) to delete abandoned unverified signups:
-  ```bash
-  python manage.py purge_unverified_accounts --hours 24
-  # add --dry-run first to preview what would be deleted
-  ```
-
----
-
-## Admin Accounts
-
-Admins **don't self-register through the website** — there's no public sign-up
-form for them anymore. You (the owner) create each admin directly:
+Then run:
 
 ```bash
-python manage.py create_admin --username rose --name "Rose" --email rose@example.com
+python manage.py migrate
 ```
 
-Leave off `--code` and a secure random one is generated and printed for you;
-or pass `--code yourcode` to set it yourself. The command prints something like:
+Django creates the SQLite database file automatically.
 
+### Deployed Database Configuration
+
+The AWS EC2 deployment uses SQLite with Docker persistent storage.
+
+The database is stored inside the container at:
+
+```text
+/data/db.sqlite3
 ```
-Admin "Rose" created.
-  Username:    rose
-  Access code: aB3xK9pQmZ7w
+
+A Docker named volume named `alumni-data` is mounted at `/data`.
+
+This allows database data to remain available when Jenkins replaces the application container.
+
+---
+
+## 7. Email and OTP Verification
+
+New users must verify their email address using a six-digit OTP before logging in.
+
+### Email Configuration
+
+The application supports:
+
+- Console email backend for local testing.
+- SMTP email delivery for actual email verification.
+
+SMTP configuration is maintained through environment variables in `.env`.
+
+Use the email address configured in your current environment. Never publish SMTP passwords or application credentials in GitHub.
+
+### OTP Security Features
+
+- Six-digit OTP verification.
+- OTP expiration (default: 10 minutes).
+- Maximum incorrect attempts (default: 5).
+- Resend cooldown (default: 30 seconds).
+- Automatic replacement of abandoned unverified registration attempts.
+- Handling of SMTP failures without exposing Django error pages.
+- Automatic OTP resend when an unverified user attempts to log in.
+
+### Cleanup of Unverified Accounts
+
+The application provides a management command to remove abandoned unverified accounts.
+
+```bash
+python manage.py purge_unverified_accounts --hours 24
 ```
 
-Give that **username + access code** to the admin directly — that's all
-they need at `/accounts/admin-login/`. No email, no password, no OTP for
-admins; that whole flow is for regular users only.
+Use `--dry-run` first to preview the records that would be deleted.
 
-Each admin gets their own unique code (stored on their `AdminProfile`), not
-one shared secret — so revoking or rotating one admin's access doesn't
-affect anyone else. To rotate an existing admin's code, just re-run the
-command with the same `--username` and a new `--code`.
+---
 
-`--email` is only kept for your own record-keeping (the database requires
-a unique email per account) — it's never used to log in or send anything.
+## 8. Admin Account Management
 
-## Key Features
-- Users can only see their own posted job openings and their own applications — never anyone else's
-- Regular user registration requires real email ownership — OTP verification, see above
-- Admin login is intentionally separate and simpler: unique username + access code, provisioned by you
-- Admin dashboard at `/accounts/admin-dashboard/` — 3 tabs: Users / Job Openings / Applications
-  - Users tab shows a Verified / Pending badge per account
-  - Job Openings tab shows the poster's name, email, and mobile number
-  - Click "View →" on any row to expand full details inline
-- Built-in Django admin at `/admin/` (separate from the dashboard above) for raw model management
+Administrators cannot register through the public website.
 
-## Project Structure
+They are created using a Django management command.
+
+```bash
+python manage.py create_admin \
+  --username <ADMIN_USERNAME> \
+  --name "<ADMIN_NAME>" \
+  --email <ADMIN_EMAIL>
 ```
-alumni_portal/
-├── accounts/               # users, auth, registration, OTP verification, admin dashboard
-│   └── management/commands/
-│       ├── create_admin.py
-│       └── purge_unverified_accounts.py
-├── jobs/                   # job openings & applications
-├── alumni_portal_config/   # settings, root urls
+
+A secure random access code is generated automatically if `--code` is not provided.
+
+Alternatively:
+
+```bash
+python manage.py create_admin \
+  --username <ADMIN_USERNAME> \
+  --name "<ADMIN_NAME>" \
+  --email <ADMIN_EMAIL> \
+  --code <ADMIN_ACCESS_CODE>
+```
+
+Each administrator has a unique access code stored in their AdminProfile.
+
+Administrators access the separate admin login page:
+
+```text
+/accounts/admin-login/
+```
+
+The email field is maintained for record-keeping and is not used for administrator authentication.
+
+---
+
+## 9. Job Board – Approval and Expiry Workflow
+
+The Job Board follows a controlled publishing process.
+
+### Workflow
+
+**1. Posting**
+
+Users submit job openings through the dashboard. New submissions are saved with Pending Review status.
+
+**2. Admin Review**
+
+Administrators review job submissions through the admin dashboard and can publish or reject them.
+
+**3. Publishing**
+
+Approved job openings appear on the public Job Board.
+
+**4. Applying**
+
+Logged-in users can view job details and submit applications using their saved job-seeking profile.
+
+**5. Reviewing Applicants**
+
+The job poster can view the profiles of applicants who applied to their opening.
+
+**6. Expiry and Cleanup**
+
+Once the application deadline passes, the job opening is hidden from the public Job Board.
+
+Expired postings remain visible to their poster and administrators for five days before permanent deletion.
+
+Run the cleanup command:
+
+```bash
+python manage.py cleanup_jobs
+```
+
+For scheduled execution on Linux, a daily cron job can be configured:
+
+```bash
+0 1 * * * cd /path/to/project && venv/bin/python manage.py cleanup_jobs
+```
+
+---
+
+## 10. Project Structure
+
+```text
+Alumni-Protal-Devops/
+│
+├── accounts/
+│   └── management/
+│       └── commands/
+│           ├── create_admin.py
+│           └── purge_unverified_accounts.py
+│
+├── jobs/
+│
+├── alumni_portal_config/
+│
 ├── templates/
-│   └── accounts/email/     # HTML email templates (OTP code)
+│   └── accounts/
+│       └── email/
+│
 ├── static/
-├── media/                  # uploaded resumes
-├── .env.example            # copy to .env and fill in
-└── requirements.txt
+│
+├── media/
+│
+├── Dockerfile
+├── Jenkinsfile
+├── requirements.txt
+├── manage.py
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## Before deploying for real
+# DEVOPS IMPLEMENTATION
 
-This project is dev-ready, not deployment-ready yet. When you're ready to
-go live, also do:
+## 11. DevOps Architecture
 
-- Set `DEBUG=False` and a real `SECRET_KEY` in `.env`
-- Set `ALLOWED_HOSTS` to your actual domain (not `*`)
-- Use a real transactional email provider (SendGrid / Mailgun / SES /
-  Postmark) instead of raw Gmail SMTP — Gmail throttles and sometimes
-  blocks automated/high-volume sending
-- Serve static files properly (e.g. WhiteNoise or a CDN) — `DEBUG=False`
-  stops Django from serving them itself
-- Put the app behind HTTPS
-- Consider IP-based rate limiting or a CAPTCHA on `/accounts/user-register/`
-  to prevent mass fake-account creation / email-bombing abuse (not included —
-  needs a cache backend like Redis or a package like `django-ratelimit`)
-- Schedule `purge_unverified_accounts` to run daily
+The application is deployed using an automated CI/CD workflow.
+
+### Deployment Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[Jenkins CI/CD]
+    C --> D[Checkout]
+    D --> E[Docker Build]
+    E --> F[Docker Image]
+    F --> G[AWS EC2 Ubuntu]
+    G --> H[Docker Container]
+    H --> I[Alumni Portal - Port 8000]
+    H --> J[Persistent Docker Volume]
+    G --> K[Node Exporter]
+    K --> L[Prometheus]
+    L --> M[Grafana Dashboard]
+```
+
+### Workflow Explanation
+
+1. Source code is maintained in GitHub.
+2. Jenkins checks out the repository.
+3. Jenkins builds the Docker image.
+4. The deployment stage replaces the existing application container.
+5. The new container runs on AWS EC2.
+6. Docker volumes maintain persistent database storage.
+7. Node Exporter collects server metrics.
+8. Prometheus collects monitoring metrics.
+9. Grafana visualizes server performance.
 
 ---
 
-## Job Board — approval & expiry workflow
+## 12. AWS EC2 Deployment
 
-Job openings now go through an approval workflow before they're visible to
-other alumni:
+The Django application is deployed on an Ubuntu EC2 instance.
 
-1. **Posting** — Any user can submit an opening ("I Have an Opening" on the
-   dashboard). It's saved with status `Pending Review` and is only visible
-   to the person who posted it (and admins).
-2. **Admin review** — Admins see a **Pending Review** tab on the admin
-   dashboard with **Publish** / **Reject** buttons for each submission.
-3. **Published** — Once published, the opening appears as a card on the
-   public **Job Board** (`/jobs/board/`) to every logged-in user. The
-   card and detail page never show the company name or who posted it —
-   only the role, job type, experience, package, skills and last date to
-   apply.
-4. **Applying** — A user clicks a card to see full details, then
-   "I'm Interested — Apply". This shows a confirmation screen with the
-   details already saved in their "Looking for a Job" profile (prompting
-   them to complete it first if they haven't) and submits the application
-   with one click — there's no separate form to fill in per job.
-5. **Reviewing applicants** — The person who posted the job sees every
-   applicant's profile on their "My Job Opening" detail page.
-6. **Expiry & removal** — Once `last_date_to_apply` passes, the opening is
-   automatically hidden from the public Job Board. It stays visible to its
-   poster/admin (marked "Expired") for 5 days, then is permanently deleted.
+### Deployment Environment
 
-   This clean-up (marking expired + deleting old postings) runs via a
-   management command:
+| Component | Configuration |
+|---|---|
+| Cloud Provider | AWS |
+| Service | EC2 |
+| Operating System | Ubuntu |
+| Application Framework | Django |
+| Container Runtime | Docker |
+| Container Name | alumni-portal |
+| Docker Image | alumniconnect:1.0 |
+| Application Port | 8000 |
+| Persistent Volume | alumni-data |
+| Database | SQLite |
 
-   ```bash
-   python manage.py cleanup_jobs
-   ```
+### Step 1: Launch an EC2 Instance
 
-   Schedule it to run once a day:
+- Launch an Ubuntu EC2 instance.
+- Configure the security group.
+- Connect to the instance using SSH.
 
-   - **Linux/macOS (cron):**
-     ```
-     0 1 * * *  cd /path/to/alumni_portal && venv/bin/python manage.py cleanup_jobs
-     ```
-   - **Windows (Task Scheduler):** create a daily task that runs
-     `venv\Scripts\python.exe manage.py cleanup_jobs` with the project
-     folder as the working directory.
+### Step 2: Install Required Tools
 
-   The public Job Board also filters out expired postings at request time,
-   so nothing expired is ever shown even if the scheduled task hasn't run
-   yet — the command is only required for the final permanent deletion.
+Install and configure:
 
-## Icons
+- Git
+- Docker
+- Jenkins
+- Java 21
 
-All emoji have been replaced with [Bootstrap Icons](https://icons.getbootstrap.com/)
-(self-hosted under `static/vendor/bootstrap-icons/`, no external CDN
-dependency) for a consistent, professional look.
+### Step 3: Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd Alumni-Protal-Devops
+```
+
+### Step 4: Configure Environment Variables
+
+Create the `.env` file on the EC2 instance.
+
+Configure the required Django, database, and SMTP environment variables.
+
+The actual `.env` file is kept outside GitHub and supplied to the container during deployment.
+
+### Step 5: Build Docker Image
+
+```bash
+docker build -t alumniconnect:1.0 .
+```
+
+### Step 6: Deploy the Docker Container
+
+The Jenkins deployment stage performs the following operations:
+
+```bash
+docker stop alumni-portal || true
+docker rm alumni-portal || true
+```
+
+Run the new container:
+
+```bash
+docker run -d \
+  --name alumni-portal \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  --env-file /home/ubuntu/Alumni-Protal-Devops/.env \
+  -v alumni-data:/data \
+  alumniconnect:1.0
+```
+
+### Step 7: Verify the Deployment
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+View application logs:
+
+```bash
+docker logs alumni-portal
+```
+
+Inspect container configuration:
+
+```bash
+docker inspect alumni-portal
+```
+
+### Step 8: Access the Application
+
+```text
+http://<EC2-PUBLIC-IP>:8000
+```
+
+Replace the placeholder with the current public IP address of your EC2 instance.
+
+---
+
+## 13. Jenkins CI/CD Pipeline
+
+Jenkins is used to automate the application's build and deployment process.
+
+### Pipeline Stages
+
+| Stage | Description |
+|---|---|
+| Checkout | Retrieves application source code from GitHub |
+| Build | Builds the Docker image |
+| Deploy | Replaces the previous container and deploys the latest image |
+
+### Jenkins Pipeline Workflow
+
+```text
+GitHub Repository
+       |
+       v
+Jenkins Pipeline
+       |
+       v
+Checkout Source Code
+       |
+       v
+Build Docker Image
+       |
+       v
+Deploy Container
+       |
+       v
+Application Running on AWS EC2
+```
+
+### Docker Image
+
+```bash
+docker build -t alumniconnect:1.0 .
+```
+
+### Deployment Configuration
+
+The Jenkins pipeline uses Docker commands to:
+
+- Stop the previous application container.
+- Remove the previous container.
+- Run the newly built Docker image.
+- Map application port 8000.
+- Attach the persistent Docker volume.
+- Load environment variables from the server-side `.env` file.
+
+---
+
+## 14. Docker Containerization and Persistent Storage
+
+Docker is used to package and run the Django application in an isolated container.
+
+### Docker Configuration
+
+| Item | Value |
+|---|---|
+| Docker Image | alumniconnect:1.0 |
+| Container Name | alumni-portal |
+| Host Port | 8000 |
+| Container Port | 8000 |
+| Volume Name | alumni-data |
+| Database Location | /data/db.sqlite3 |
+
+### Useful Docker Commands
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+View all containers:
+
+```bash
+docker ps -a
+```
+
+View images:
+
+```bash
+docker images
+```
+
+View application logs:
+
+```bash
+docker logs alumni-portal
+```
+
+Inspect container details:
+
+```bash
+docker inspect alumni-portal
+```
+
+Check Docker volumes:
+
+```bash
+docker volume ls
+```
+
+Inspect the persistent volume:
+
+```bash
+docker volume inspect alumni-data
+```
+
+### Persistent Storage
+
+The application uses a named Docker volume:
+
+```bash
+-v alumni-data:/data
+```
+
+This keeps the SQLite database outside the replaceable container filesystem.
+
+When Jenkins deploys a new container, the same named volume is attached to retain the application's database data.
+
+---
+
+## 15. Monitoring and Observability
+
+Prometheus, Node Exporter, and Grafana are configured to monitor the AWS EC2 Ubuntu instance.
+
+### Monitoring Architecture
+
+```text
+AWS EC2 Ubuntu Server
+          |
+          v
+    Node Exporter
+          |
+          v
+      Prometheus
+          |
+          v
+       Grafana
+          |
+          v
+   Monitoring Dashboard
+```
+
+### Node Exporter
+
+- Collects Linux system metrics.
+- Provides CPU, memory, disk, and system information.
+- Default port: 9100.
+
+### Prometheus
+
+- Collects metrics from Node Exporter.
+- Stores monitoring time-series data.
+- Default port: 9090.
+
+### Grafana
+
+- Connects to Prometheus as a data source.
+- Displays server metrics through dashboards.
+- Helps visualize server performance.
+- Default port: 3000.
+
+### Monitoring Endpoints
+
+| Service | Port | Purpose |
+|---|---:|---|
+| Node Exporter | 9100 | Server metrics |
+| Prometheus | 9090 | Metrics collection |
+| Grafana | 3000 | Monitoring dashboards |
+
+---
+
+## 16. Important Ports
+
+The following are the default ports used by the services in this project.
+
+| Service | Default Port | Purpose |
+|---|---:|---|
+| SSH | 22 | Remote server connection |
+| Jenkins | 8080 | CI/CD dashboard |
+| Django Application | 8000 | Web application |
+| Prometheus | 9090 | Metrics collection |
+| Grafana | 3000 | Monitoring visualization |
+| Node Exporter | 9100 | Linux system metrics |
+| PostgreSQL | 5432 | Database connection |
+
+Only expose the necessary ports through AWS security groups. Restrict SSH and monitoring access to trusted IP addresses wherever possible.
+
+---
+
+## 17. Security and Configuration
+
+- Sensitive credentials are maintained in `.env`.
+- `.env` is excluded from GitHub using `.gitignore`.
+- `.env.example` provides a sample configuration without actual credentials.
+- Environment variables are passed to the Docker container during deployment.
+- Docker persistent volumes protect database data during container replacement.
+- AWS security groups control inbound network traffic.
+
+### Production Considerations
+
+For a production environment:
+
+- Set `DEBUG=False`.
+- Configure a secure Django `SECRET_KEY`.
+- Set the correct `ALLOWED_HOSTS`.
+- Configure HTTPS.
+- Use a production-grade database where appropriate.
+- Use a reliable transactional email service.
+- Restrict access to Jenkins and monitoring dashboards.
+- Schedule periodic cleanup tasks.
+
+---
+
+## 18. Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Deploying Django applications on AWS EC2.
+- Managing source code using Git and GitHub.
+- Building automated CI/CD pipelines using Jenkins.
+- Containerizing applications using Docker.
+- Deploying Docker containers on Ubuntu servers.
+- Managing persistent application data using Docker volumes.
+- Configuring Linux-based cloud environments.
+- Monitoring infrastructure using Prometheus.
+- Visualizing server performance using Grafana.
+- Understanding application deployment and monitoring workflows.
+
+---
+
+## 19. Live Application
+
+**Application URL:**
+
+```text
+http://<EC2-PUBLIC-IP>:8000
+```
+
+Update the URL with the current EC2 public IP address when the application is running.
+
+---
+
+## 20. Author
+
+**Shubham Kumar Singh**
+
+B.Tech – Information Technology (2022–2026)
+
+GitHub: [shubhamsingh161103](https://github.com/shubhamsingh161103)
+
+Project: Alumni Portal – DevOps CI/CD Deployment
